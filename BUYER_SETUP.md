@@ -128,11 +128,14 @@ You will not need to do any of the following — they are intentionally not part
 
 ---
 
-## Template schedule and exercise link update
+## Database updates for existing installations
 
-For an existing installation, run the latest `setup.sql` again to enable saved treatment schedules and exercise instructions links. Existing plans are preserved and load with blank schedule/link fields until you update them. Cost estimates and financial links are never included in templates.
+Run the latest `setup.sql` again when updating an existing installation. It adds support for per-user clinic settings, saved treatment schedules, and exercise instructions links without deleting existing settings or plans. Older plans load with blank schedule/link fields until you update them. Cost estimates and financial links are never included in templates.
 
 ## Troubleshooting
+
+**Saving Clinic Settings says "Could not find the 'user_id' column of 'report_settings' in the schema cache".**
+The database was created with an older setup script. Open Supabase → SQL Editor, paste the entire latest `setup.sql`, and click Run. This adds the missing per-user settings column and preserves existing data. Reload the app afterward; no Vercel redeploy is needed for this database-only fix.
 
 **"Configuration required" screen on first load.**
 Your Vercel environment variables aren't set or don't match. Open Vercel
