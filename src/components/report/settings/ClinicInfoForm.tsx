@@ -34,7 +34,6 @@ export const ClinicInfoForm = ({
 
   // Initialize form with existing settings
   useEffect(() => {
-    if (settings.length > 0) {
       setClinicInfo({
         name: settings.find(s => s.name === "clinic_name")?.value || "",
         address: settings.find(s => s.name === "clinic_address")?.value || "",
@@ -43,7 +42,6 @@ export const ClinicInfoForm = ({
         website: settings.find(s => s.name === "clinic_website")?.value || "",
         logoUrl: settings.find(s => s.name === "logo_url")?.value || ""
       });
-    }
   }, [settings]);
 
   const handleInputChange = (field: keyof typeof clinicInfo, value: string) => {

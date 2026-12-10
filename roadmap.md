@@ -1,4 +1,5 @@
 ## Report navigation
+- [ ] Isolate clinic settings across accounts and verify save/reload with separate test users; external trial deployment requires the updated code.
 - [x] Save treatment frequency/duration and exercise instructions links with manual templates; verified Save, reload, Load and Update, with blank defaults for older plans.
 - [x] Add a patient-specific text-or-link cost estimate field below Additional Notes; verified all report styles, shared HTML, PDF content and clearing on New/Load.
 - [x] Update buyer setup SQL and rebuild the private Welcome Kit.

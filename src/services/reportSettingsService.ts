@@ -14,19 +14,15 @@ const currentUserId = async (): Promise<string> => {
   return data.session.user.id;
 };
 
-// Returns one row per setting name: the user's own row wins over the shared default.
+// Clinic profiles are private: never fall back to legacy unowned settings.
 export const fetchSettings = async (): Promise<ReportSetting[]> => {
-  const { data, error } = await supabase.from("report_settings").select("*").order("name");
+  const userId = await currentUserId();
+  const { data, error } = await supabase.from("report_settings").select("*").eq("user_id", userId).order("name");
   if (error) {
     console.error("Error fetching report settings:", error);
     throw new Error(error.message);
   }
-  const byName = new Map<string, any>();
-  for (const row of data || []) {
-    const existing = byName.get(row.name);
-    if (!existing || (existing.user_id === null && row.user_id !== null)) byName.set(row.name, row);
-  }
-  return Array.from(byName.values());
+  return data || [];
 };
 
 export const createSetting = async (name: string, value: string): Promise<ReportSetting> => {
@@ -69,16 +65,21 @@ export const updateSetting = async (nameOrId: string, value: string): Promise<Re
   const userId = await currentUserId();
 
   let name = nameOrId;
-  const { data: byId } = await supabase
-    .from("report_settings").select("name").eq("id", nameOrId).maybeSingle();
-  if (byId?.name) name = byId.name;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(nameOrId)) {
+    const { data: byId, error } = await supabase
+      .from("report_settings").select("name").eq("id", nameOrId).eq("user_id", userId).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!byId) throw new Error("Setting not found for this account");
+    name = byId.name;
+  }
 
-  const { data: own } = await supabase
+  const { data: own, error: lookupError } = await supabase
     .from("report_settings").select("id").eq("name", name).eq("user_id", userId).maybeSingle();
+  if (lookupError) throw new Error(lookupError.message);
 
   if (own?.id) {
     const { data, error } = await supabase
-      .from("report_settings").update({ value }).eq("id", own.id).select().single();
+      .from("report_settings").update({ value }).eq("id", own.id).eq("user_id", userId).select().single();
     if (error || !data) throw new Error(error?.message || "Failed to update setting");
     return data;
   }
