@@ -20,7 +20,6 @@ export const ReportHeader = ({ settings = [], loading = false }: ReportHeaderPro
   });
 
   useEffect(() => {
-    if (settings.length > 0) {
       const info = {
         name: settings.find(s => s.name === "clinic_name")?.value || "",
         address: settings.find(s => s.name === "clinic_address")?.value || "",
@@ -30,7 +29,6 @@ export const ReportHeader = ({ settings = [], loading = false }: ReportHeaderPro
         logoUrl: settings.find(s => s.name === "logo_url")?.value || ""
       };
       setClinicInfo(info);
-    }
   }, [settings]);
 
   if (loading) {
